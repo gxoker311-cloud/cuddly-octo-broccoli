@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Gxoker UBT စနစ်သစ်UBT </title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Montserrat:wght@500;700&family=Pyidaungsu:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root { 
+            --gold: #f59e0b; 
+            --neon-cyan: #22d3ee;
+            --dark-bg: #020617;
+            --glass: rgba(15, 23, 42, 0.8);
+            --danger: #ef4444;
+            --success: #10b981;
+            --rgb-glow: linear-gradient(45deg, #ff0000, #ff7300, #fffb00, #48ff00, #00ffd5, #002bff, #7a00ff, #ff00c8, #ff0000);
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; font-family: 'Montserrat', 'Pyidaungsu', sans-serif; }
+        body { margin: 0; background: var(--dark-bg); color: #fff; overflow: hidden; display: flex; flex-direction: column; height: 100dvh; background-image: radial-gradient(circle at 50% 50%, #0f172a 0%, #020617 100%); }
+
+        /* ✨ Animated RGB Header */
+        .top-bar { display: flex; align-items: center; background: #0f172a; height: 55px; padding: 0 15px; position: relative; }
+        .top-bar::after { content: ''; position: absolute; bottom: 0; left: 0; width: 100%; height: 2px; background: var(--rgb-glow); background-size: 400%; animation: rgb-move 15s linear infinite; }
+        .nav-brand { font-family: 'Orbitron'; font-weight: 900; color: var(--gold); font-size: 14px; letter-spacing: 1px; }
+        .timer { margin-left: auto; font-family: 'Orbitron'; font-size: 16px; color: var(--neon-cyan); text-shadow: 0 0 10px var(--neon-cyan); }
+
+        .progress-rail { height: 3px; background: #1e293b; width: 100%; }
+        .progress-fill { height: 100%; background: var(--gold); width: 0%; transition: 0.5s ease; box-shadow: 0 0 8px var(--gold); }
+
+        /* 📱 Layout */
+        .main-content { display: flex; flex: 1; overflow: hidden; padding: 10px; gap: 10px; }
+        .question-card { flex: 1.3; background: var(--glass); backdrop-filter: blur(12px); border-radius: 18px; border: 1px solid rgba(255,255,255,0.08); padding: 18px; overflow-y: auto; }
+        .q-badge { display: inline-block; padding: 2px 8px; background: var(--gold); color: #000; border-radius: 5px; font-size: 9px; font-weight: 900; margin-bottom: 10px; font-family: 'Orbitron'; }
+        .q-text { font-size: 14px; line-height: 1.6; font-weight: 700; color: #f1f5f9; white-space: pre-line; }
+
+        .answer-zone { flex: 1; display: flex; flex-direction: column; gap: 7px; }
+        .opt-item { background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.08); padding: 13px; border-radius: 12px; cursor: pointer; display: flex; align-items: center; transition: 0.3s; font-size: 13px; font-weight: 500; }
+        .opt-item:hover { background: rgba(255,255,255,0.05); transform: translateX(5px); }
+        .opt-item.active { background: rgba(34, 211, 238, 0.12); border-color: var(--neon-cyan); color: var(--neon-cyan); box-shadow: 0 0 15px rgba(34, 211, 238, 0.2); }
+        .opt-num { width: 22px; height: 22px; border: 1px solid currentColor; border-radius: 5px; display: flex; align-items: center; justify-content: center; margin-right: 12px; font-size: 10px; font-weight: 900; flex-shrink: 0; }
+
+        /* 🚀 Bottom Nav */
+        .footer-nav { display: flex; height: 70px; background: #0f172a; border-top: 1px solid #1e293b; padding: 10px; gap: 10px; }
+        .nav-btn { flex: 1; border-radius: 12px; border: none; font-weight: 800; cursor: pointer; font-size: 12px; letter-spacing: 0.5px; }
+        .btn-prev { background: #1e293b; color: #94a3b8; }
+        .btn-next { background: var(--gold); color: #000; }
+        .btn-submit { background: var(--danger); color: #fff; flex: 1.5; box-shadow: 0 0 20px rgba(239, 68, 68, 0.25); }
+
+        /* 🏆 Result UI */
+        #result-screen { position: fixed; inset: 0; z-index: 9999; background: var(--dark-bg); display: none; flex-direction: column; align-items: center; padding: 25px 15px; overflow-y: auto; }
+        .score-circle { width: 130px; height: 130px; border: 4px solid var(--gold); border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 20px 0; box-shadow: 0 0 25px rgba(245, 158, 11, 0.35); }
+        .score-val { font-size: 40px; font-weight: 900; font-family: 'Orbitron'; color: var(--gold); }
+        .review-box { background: #1e293b; border-radius: 15px; width: 100%; max-width: 480px; padding: 14px; margin-bottom: 10px; font-size: 12px; border-left: 5px solid #334155; }
+        .is-correct { border-left-color: var(--success); }
+        .is-wrong { border-left-color: var(--danger); }
+
+        @keyframes rgb-move { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+        @media (max-width: 768px) { .main-content { flex-direction: column; } .question-card { flex: none; height: 42%; } }
+    </style>
+</head>
+<body>
+
+    <div class="top-bar">
+        <div class="nav-brand">စနစ်သစ်UBT SET-43 </div>
+        <div class="timer" id="timer">20:00</div>
+    </div>
+    <div class="progress-rail"><div class="progress-fill" id="p-bar"></div></div>
+
+    <div class="main-content">
+        <div class="question-card">
+            <div class="q-badge" id="q-idx">QUESTION 01</div>
+            <div class="q-text" id="q-text">Loading...</div>
+        </div>
+        <div class="answer-zone" id="ans-list"></div>
+    </div>
+
+    <div class="footer-nav">
+        <button class="nav-btn btn-prev" onclick="move(-1)">PREV</button>
+        <button class="nav-btn btn-next" onclick="move(1)">NEXT</button>
+        <button class="nav-btn btn-submit" onclick="finish()">SUBMIT</button>
+    </div>
+
+    <div id="result-screen">
+        <h3 style="font-family:'Orbitron'; color: var(--neon-cyan);">ASSESSMENT COMPLETE</h3>
+        <div class="score-circle">
+            <span class="score-val" id="res-score">0</span>
+            <span style="font-size:9px; font-weight:900;">POINTS</span>
+        </div>
+        <button class="nav-btn btn-next" style="width: 200px; height: 50px; flex:none; margin-bottom: 25px;" onclick="location.reload()">RETAKE TEST</button>
+        <div id="review-list" style="width: 100%; display: flex; flex-direction: column; align-items: center;"></div>
+    </div>
+
+<script>
+    const data = [
+        { q: "1. 근로자가 한 달 동안 일한 대가로 받는 전체 금액에서 소득세, 주민세, 4대 보험료 등을 모두 제외하고 실제로 받는 금액입니다.", a: ["기본급", "총액", "실수령액", "수당"], c: 2 },
+        { q: "2. 질병이나 부상으로 인해 병원에서 진료를 받았을 때, 가입자가 부담한 의료비의 일부를 보장해 주는 외국인 근로자 전용 보험입니다.", a: ["상해보험", "출국만기보험", "고용보험", "산재보험"], c: 0 },
+        { q: "3. 사업주가 임금을 지급할 능력이 없어 임금이 체불되었을 때, 보험회사가 대신 임금을 지급해 주는 외국인 근로자 전용 보험입니다.", a: ["귀국비용보험", "산재보험", "임금체불보증보험", "국민연금"], c: 2 },
+        { q: "4. 고용노동부에서 정한 근로자의 권익을 보호하기 위한 법으로, 근로 시간, 휴게 시간, 임금 등 근로 조건의 최저 기준을 정해 놓았습니다.", a: ["출입국관리법", "산업안전보건법", "근로기준법", "도로교통법"], c: 2 },
+        { q: "5. 최근 스마트폰이나 컴퓨터를 오래 사용하는 사람들에게 자주 나타나는 증상으로, 눈이 건조해지고 뻑뻐해지는 질환을 말합니다.", a: ["안구 건조증", "유행성 결막염", "고혈압", "식중독"], c: 0 },
+        { q: "6. 감기 증상이 있거나 몸에 열이 날 때, 의사의 처방전 없이 약국이나 편의점에서 쉽게 구입할 수 있는 약입니다.", a: ["소화제", "해열제", "연고", "파스"], c: 1 },
+        { q: "7. 근로자가 업무와 관련하여 다치거나 질병에 걸렸을 때, 치료 기간 동안 일을 하지 못한 것에 대해 받는 보상금입니다.", a: ["장해 보상금", "휴업 급여", "퇴직금", "상여금"], c: 1 },
+        { q: "8. 온라인이나 모바일 앱을 통해 음식을 주문하거나 물건을 사면 집 앞까지 배달해 주는 현대적인 생활 방식을 이르는 말입니다.", a: ["배달 서비스", "방문 판매", "무역 거래", "재택 근무"], c: 0 },
+        { q: "9. 목이나 어깨가 뻐근할 때 피부에 붙여서 통증을 완화시키는 약입니다. 주로 근육통이 있을 때 사용합니다.", a: ["소독약", "안약", "파스", "영양제"], c: 2 },
+        { q: "10. 직장 내에서 지위나 관계 등의 우위를 이용하여 동료에게 신체적·정신적 고통을 주는 행위를 금지하는 법 규정입니다.", a: ["직장 내 괴롭힘 금지법", "최저임금법", "남녀고용평등법", "개인정보보호법"], c: 0 },
+        { q: "11. 병원에서 진료를 받은 후 약국에 가서 약을 지을 때 반드시 제출해야 하는 서류입니다. 의사가 작성합니다.", a: ["진단서", "처방전", "수수료", "영수증"], c: 1 },
+        { q: "12. 건강을 유지하기 위해 매일 규칙적으로 먹는 비타민이나 오메가-3 같은 제품을 통칭하는 말입니다.", a: ["진통제", "항생제", "건강기능식품", "수면제"], c: 2 },
+        { q: "13. 최근 유행하는 생활 방식으로, 다른 사람들과 직접 만나지 않고 비대면으로 물건을 사거나 서비스를 이용하는 것을 말합니다.", a: ["언택트(Untact)", "동호회", "회식", "대면 서비스"], c: 0 },
+        { q: "14. 외국인 근로자가 한국에서 1년 이상 근무한 후 회사를 그만둘 때, 고용주가 지급해야 하는 법정 부담금입니다.", a: ["기본급", "퇴직금", "보험료", "벌금"], c: 1 },
+        { q: "15. 음식을 잘못 먹어서 배가 아프거나 설사를 하는 증상입니다. 특히 여름철에 음식이 상해서 자주 발생합니다.", a: ["두통", "식중독", "빈혈", "감기"], c: 1 },
+        { q: "16. 밤 10시부터 다음 날 새벽 6시 사이에 근무를 했을 때 지급받는 추가 수당입니다.", a: ["연장 근로 수당", "휴일 근로 수당", "야간 근로 수당", "직책 수당"], c: 2 },
+        { q: "17. 스트레스나 피로 때문에 머리가 아픈 증상을 말합니다. 증상이 심하면 진통제를 복용하기도 합니다.", a: ["두통", "치통", "복통", "요통"], c: 0 },
+        { q: "18. 스마트폰 앱을 통해 자신의 건강 상태를 체크하고, 운동량이나 수면 시간을 관리하는 현대적인 건강 관리 방식입니다.", a: ["원격 진료", "디지털 헬스케어", "예방 접종", "건강 검진"], c: 1 },
+        { q: "19. 상처가 난 부위에 발라서 세균 감염을 막고 치료를 돕는 끈적한 형태의 약입니다.", a: ["물약", "가루약", "연고", "알약"], c: 2 },
+        { q: "20. 외국인 근로자가 체류 기간이 만료되어 고향으로 돌아가기 전에 신청해야 하는 보험금으로, 퇴직금의 역할을 합니다.", a: ["출국만기보험금", "실업급여", "산재보험금", "국민연금"], c: 0 }
+    ];
+
+    let current = 0, userAnswers = Array(20).fill(null), timeLeft = 1200;
+
+    function render() {
+        const item = data[current];
+        document.getElementById('q-idx').innerText = `QUESTION ${current+1} / 20`;
+        document.getElementById('q-text').innerText = item.q;
+        document.getElementById('ans-list').innerHTML = item.a.map((opt, i) => `
+            <div class="opt-item ${userAnswers[current] === i ? 'active' : ''}" onclick="pick(${i})">
+                <div class="opt-num">${i+1}</div>
+                <div>${opt}</div>
+            </div>
+        `).join('');
+        document.getElementById('p-bar').style.width = `${(userAnswers.filter(x => x !== null).length / 20) * 100}%`;
+    }
+
+    function pick(i) { userAnswers[current] = i; render(); }
+    function move(d) { if(current+d >= 0 && current+d < 20) { current += d; render(); } }
+
+    const timer = setInterval(() => {
+        timeLeft--;
+        let m = Math.floor(timeLeft/60), s = timeLeft%60;
+        document.getElementById('timer').innerText = `${m}:${s<10?'0':''}${s}`;
+        if(timeLeft <= 0) finish();
+    }, 1000);
+
+    function finish() {
+        if(!confirm("မေးခွန်းတွေ အကုန်ဖြေပြီးပြီလား?")) return;
+        clearInterval(timer);
+        const score = userAnswers.filter((a, i) => a === data[i].c).length * 5;
+        document.getElementById('res-score').innerText = score;
+        document.getElementById('result-screen').style.display = 'flex';
+        document.getElementById('review-list').innerHTML = data.map((d, i) => `
+            <div class="review-box ${userAnswers[i] === d.c ? 'is-correct' : 'is-wrong'}">
+                <b>Q${i+1}. ${userAnswers[i] === d.c ? 'CORRECT' : 'WRONG'}</b><br>
+                <span style="color:var(--success)">정답: ${d.a[d.c]}</span>
+            </div>
+        `).join('');
+    }
+
+    render();
+</script>
+</body>
+  </html>
+
